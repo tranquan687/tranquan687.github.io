@@ -118,6 +118,14 @@ jobs:
           git config --local user.name "GitHub Actions"
           echo "🔧 Git configured."
 
+      - name: Update last_updated date
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          if [ -f _data/citations.yml ]; then
+            sed -i -E "s/^([[:space:]]*last_updated:).*/\1 '${today}'/" _data/citations.yml
+            echo "📅 last_updated set to ${today}"
+          fi
+
       - name: Commit and push if changed
         env:
           GH_TOKEN: ${{ secrets.PAT || github.token }}
@@ -131,7 +139,7 @@ jobs:
           fi
 
           echo "📤 Committing and pushing changes..."
-          git commit -m "Update Google Scholar citations and sync papers"
+          git commit -m "Update Google Scholar citations (last_updated: $(date -u +%Y-%m-%d))"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git push origin HEAD:${{ github.ref_name }}
 
